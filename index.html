@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Bus Voice - Siliguri</title>
+<style>
+body{font-family:system-ui;background:#FFF7ED;margin:0;padding:20px;text-align:center}
+h1{font-size:28px} .card{background:white;padding:20px;border-radius:20px;box-shadow:0 4px 12px #0001;margin:15px 0;text-align:left}
+button{width:100%;padding:16px;font-size:18px;border:0;border-radius:15px;background:#EA580C;color:white;font-weight:bold}
+select,input{width:100%;padding:14px;margin:8px 0;border-radius:12px;border:1px solid #ddd;font-size:16px}
+.big{font-size:22px;font-weight:bold;color:#EA580C}
+</style>
+</head>
+<body>
+<h1>🚌 My Bus Voice</h1>
+<p>Siliguri - Voice First Bus Info | Bangla + Hindi</p>
+
+<div class="card">
+<label>ভাষা / भाषा चुनें</label>
+<select id="lang"><option value="bn">বাংলা</option><option value="hi">हिन्दी</option><option value="en">English</option></select>
+<label>কোথা থেকে?</label>
+<select id="from"><option>Siliguri Junction</option><option>Bagdogra</option><option>Matigara</option><option>Darjeeling More</option></select>
+<label>কোথায় যাবে?</label>
+<select id="to"><option>Darjeeling</option><option>Jalpaiguri</option><option>Bagdogra Airport</option><option>Kurseong</option><option>Kalimpong</option><option>Islampur</option></select>
+<button onclick="searchBus()">🔍 বাস খুঁজুন / बस खोजें</button>
+</div>
+
+<div class="card">
+<button onclick="startVoice()" style="background:#16A34A">🎤 বলুন - "Darjeeling যাবো"</button>
+<p id="heard">বলুন: উদাহরণ - Darjeeling, Jalpaiguri, Bagdogra</p>
+</div>
+
+<div class="card" id="result">
+<p class="big">👆 উপরে বাস খুঁজুন</p>
+<p>ভাড়া, সময়, লাইভ লোকেশন সব এখানে দেখাবে।</p>
+</div>
+
+<div class="card">
+<h3>📍 Live Location (Demo)</h3>
+<p>Bus No: NBSTC - WB 73 - 1234</p>
+<p>Location: Sevoke Road, Siliguri</p>
+<p>ETA: 12 মিনিট | Speed: 32 km/h</p>
+<p>🟢 Bus চলছে - 5 টা স্টপ বাকি</p>
+</div>
+
+<script>
+const data={
+"Darjeeling":{fare:"130 টাকা",time:"প্রতি 20 মিনিটে, 6 AM - 6 PM",duration:"3 ঘন্টা"},
+"Jalpaiguri":{fare:"50 টাকা",time:"প্রতি 15 মিনিটে, 5:30 AM - 8 PM",duration:"1 ঘন্টা"},
+"Bagdogra Airport":{fare:"40 টাকা",time:"প্রতি 30 মিনিটে",duration:"45 মিনিট"},
+"Kurseong":{fare:"70 টাকা",time:"প্রতি 30 মিনিটে",duration:"1.5 ঘন্টা"},
+"Kalimpong":{fare:"150 টাকা",time:"প্রতি 1 ঘন্টায়",duration:"2.5 ঘন্টা"},
+"Islampur":{fare:"60 টাকা",time:"প্রতি 25 মিনিটে",duration:"1 ঘন্টা 20 মিনিট"}
+};
+function searchBus(){
+  let to=document.getElementById("to").value;
+  let from=document.getElementById("from").value;
+  let d=data[to];
+  let lang=document.getElementById("lang").value;
+  document.getElementById("result").innerHTML=`<p class="big">${from} → ${to}</p><p>💰 ভাড়া: ${d.fare}</p><p>🕐 সময়: ${d.time}</p><p>⏱️ লাগবে: ${d.duration}</p><p>🟢 পরের বাস: 12 মিনিট পরে</p><button onclick="speak('${to} যাওয়ার বাস 12 মিনিট পরে, ভাড়া ${d.fare}')">🔊 শুনুন</button>`;
+  speak(to+" যাওয়ার বাস 12 মিনিট পরে");
+}
+function speak(t){
+  let u=new SpeechSynthesisUtterance(t);
+  u.lang=document.getElementById("lang").value=="hi"?"hi-IN":"bn-IN";
+  speechSynthesis.speak(u);
+}
+function startVoice(){
+  let r=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+  r.lang="bn-IN"; r.onresult=(e)=>{
+    let txt=e.results[0][0].transcript;
+    document.getElementById("heard").innerText="আপনি বললেন: "+txt;
+    for(let k in data){ if(txt.toLowerCase().includes(k.toLowerCase())){ document.getElementById("to").value=k; searchBus(); return; } }
+    speak("দুঃখিত, আবার বলুন");
+  }; r.start();
+}
+</script>
+</body>
+</html>
